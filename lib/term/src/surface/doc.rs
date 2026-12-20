@@ -902,8 +902,9 @@ impl Document {
 			push_spans(spans, out);
 		} else {
 			match node.kind {
-				// A heading given as spans is the node's first line; one that names a
-				// slot child (`main.card.head`) is that child's text, collected below.
+				// A heading given as spans is the node's first line; one that names
+				// a slot child (`main.card.head`) is that child's text, collected
+				// below.
 				Kind::Card | Kind::Section => {
 					if let Some(head) = node.props.get("head")
 						&& !head.as_str().is_some_and(|id| self.nodes.contains_key(id))
