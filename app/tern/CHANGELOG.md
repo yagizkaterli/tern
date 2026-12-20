@@ -57,6 +57,7 @@ versions (`src/changelog.rs`).
 - Split animations (equalizing panes, moving focus, plugin resizes) could stutter when a widened pane had a long scrollback
 - Sending large files to a remote `kitten transfer` used far more CPU than needed
 - The Git graph could miss uncommitted changes in linked worktrees, keep showing them after they were undone, or skip them past 16 worktrees
+- Copying a program's view and `tern capture --surfaces` left out card and section headings and the tiles of stat strips
 
 #### omp & agent chats
 

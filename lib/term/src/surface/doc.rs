@@ -898,11 +898,43 @@ impl Document {
 		let before = out.len();
 		if let Some(text) = node.props.get("text").and_then(Value::as_str) {
 			out.push_str(text);
-		} else if let Some(spans) = node.props.get("spans").and_then(Value::as_array) {
-			for span in spans {
-				if let Some(t) = span.get("t").and_then(Value::as_str) {
-					out.push_str(t);
-				}
+		} else if let Some(spans) = node.props.get("spans") {
+			push_spans(spans, out);
+		} else {
+			match node.kind {
+				// A heading given as spans is the node's first line; one that names
+				// a slot child (`main.card.head`) is that child's text, collected
+				// below.
+				Kind::Card | Kind::Section => {
+					if let Some(head) = node.props.get("head")
+						&& !head.as_str().is_some_and(|id| self.nodes.contains_key(id))
+					{
+						push_spans(head, out);
+					}
+				},
+				// The tiles as copying the view writes them: `label: value (sub)`,
+				// joined by `  ·  `.
+				Kind::Stats => {
+					let items = node.props.get("items").and_then(Value::as_array);
+					for (i, item) in items.into_iter().flatten().enumerate() {
+						if i > 0 {
+							out.push_str("  ·  ");
+						}
+						if let Some(label) = item.get("label") {
+							push_spans(label, out);
+							out.push_str(": ");
+						}
+						if let Some(value) = item.get("value") {
+							push_spans(value, out);
+						}
+						if let Some(sub) = item.get("sub") {
+							out.push_str(" (");
+							push_spans(sub, out);
+							out.push(')');
+						}
+					}
+				},
+				_ => {},
 			}
 		}
 		if out.len() > before && !out.ends_with('\n') {
@@ -2000,6 +2032,26 @@ fn card_id(host: &str, part: Option<&str>) -> Arc<str> {
 	match part {
 		Some(part) => Arc::from(format!("{host}::{part}::{CARD}")),
 		None => Arc::from(format!("{host}::{CARD}")),
+	}
+}
+
+/// Appends spans (a string, or a list of `{t, …}` spans) to `out`.
+fn push_spans(spans: &Value, out: &mut String) {
+	match spans {
+		Value::String(s) => out.push_str(s),
+		Value::Array(spans) => {
+			for span in spans {
+				match span {
+					Value::String(s) => out.push_str(s),
+					_ => {
+						if let Some(t) = span.get("t").and_then(Value::as_str) {
+							out.push_str(t);
+						}
+					},
+				}
+			}
+		},
+		_ => {},
 	}
 }
 
