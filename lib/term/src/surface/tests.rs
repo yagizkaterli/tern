@@ -2298,6 +2298,35 @@ fn el_nodes_carry_primary_text() {
 }
 
 #[test]
+fn text_carries_headings_and_stat_tiles() {
+	let mut s = screen(40, 8, 100, crate::SURFACE_BUDGET);
+	s.feed(&msg("o", &json!({"id": "s1", "mode": "flow"})));
+	s.feed(&msg(
+		"f",
+		&json!({"sf": "s1", "s": 1, "ops": [
+			["add", "main", "s1", null, {"id": "main", "k": "col", "c": [
+				{"id": "st", "k": "stats", "p": {"items": [
+					{"label": "Disk free", "value": "4 GiB", "sub": [{"t": "guard "}, {"t": "critical"}]},
+					{"label": "Model", "value": "ok"},
+				]}},
+				{"id": "c", "k": "card", "p": {"head": "Deploy"}, "c": [
+					{"id": "b", "k": "text", "p": {"text": "body"}},
+				]},
+				{"id": "s", "k": "section", "p": {"head": [{"t": "More"}]}},
+				{"id": "slot", "k": "card", "p": {"head": "main.slot.head"}, "c": [
+					{"id": "main.slot.head", "k": "text", "p": {"text": "Slot head"}},
+				]},
+			]}],
+		]}),
+	));
+	assert!(s.take_replies().is_empty());
+	assert_eq!(
+		doc_of(&s).text(),
+		"Disk free: 4 GiB (guard critical)  ·  Model: ok\nDeploy\nbody\nMore\nSlot head\n"
+	);
+}
+
+#[test]
 fn snapshots_carry_every_clocked_age_and_countdowns_stay_countdowns() {
 	let mut s = screen(40, 8, 100, crate::SURFACE_BUDGET);
 	s.set_surface_clock(1000);
